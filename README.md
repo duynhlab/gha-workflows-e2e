@@ -32,8 +32,8 @@ go test -tags=integration ./...
 docker build -t gha-workflows-e2e . && docker run --rm -p 8080:8080 gha-workflows-e2e
 ```
 
-`internal/ciprobe` has no production code. Its test writes to the job summary
-which credentials a `go test` process can see (evidence for H2). It reports
+`internal/ciprobe` has no production code. Its test writes to the job log and
+summary which credentials a `go test` process can see (evidence for H2). It reports
 whether each variable is set, never its value, and never requests a token.
 
 ## Findings reproduced here
@@ -52,8 +52,11 @@ for any service. That pull request is never merged.
 
 ## Differences from an application repository
 
-- `docker-build` and `release-binary` run when `sonar` failed, so the image
-  findings reproduce before `SONAR_TOKEN` exists here.
+- `docker-build`, `docker-sign`, `trivy-report` and `release-binary` run when
+  `sonar` failed, so the image findings reproduce before `SONAR_TOKEN` exists
+  here. A job's default `success()` also looks at failed jobs further up the
+  chain, so each one needs its own condition.
+- `go test` runs with `-v`, so the ciprobe result (H2) is in the job log.
 - The integration command covers `./internal/...` (there is no repository
   layer).
 
