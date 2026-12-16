@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   check:
-    uses: duynhlab/gha-workflows/.github/workflows/check.yml@64e9a92dfd964b97fc7f5af2d8707f1b8ada76a2 # feat/language-workflows (gha-workflows)
+    uses: duynhlab/gha-workflows/.github/workflows/check.yml@d65de359b8ba670b0c726607db9e427d3e7e16fb # main
     with:
       language: go
       # -v differs from the fleet: it prints the ciprobe result (H2) to the log.
@@ -30,7 +30,7 @@ jobs:
       integration-command: 'go test -tags=integration -covermode=atomic -coverprofile=coverage-integration.out ./internal/...'
 
   security:
-    uses: duynhlab/gha-workflows/.github/workflows/security.yml@64e9a92dfd964b97fc7f5af2d8707f1b8ada76a2 # feat/language-workflows (gha-workflows)
+    uses: duynhlab/gha-workflows/.github/workflows/security.yml@d65de359b8ba670b0c726607db9e427d3e7e16fb # main
     with:
       language: go
     permissions:
@@ -38,14 +38,14 @@ jobs:
       security-events: write
 
   gitleaks:
-    uses: duynhlab/gha-workflows/.github/workflows/gitleaks.yml@d239e26a809a7bbd985fa8fe5b6965a845c133eb # main, H1-H5' fixed (#167, #168)
+    uses: duynhlab/gha-workflows/.github/workflows/gitleaks.yml@d65de359b8ba670b0c726607db9e427d3e7e16fb # main
     permissions:
       contents: read
       security-events: write
 
   sonar:
     needs: [check, gitleaks]
-    uses: duynhlab/gha-workflows/.github/workflows/sonarqube.yml@d239e26a809a7bbd985fa8fe5b6965a845c133eb # main, H1-H5' fixed (#167, #168)
+    uses: duynhlab/gha-workflows/.github/workflows/sonarqube.yml@d65de359b8ba670b0c726607db9e427d3e7e16fb # main
     with:
       project-key: 'duynhlab_${{ github.event.repository.name }}'
       organization: 'duynhlab'
@@ -59,7 +59,7 @@ jobs:
     # Differs from the fleet: build even when sonar failed, so the image
     # findings reproduce before SONAR_TOKEN exists here.
     if: ${{ !cancelled() && needs.check.result == 'success' }}
-    uses: duynhlab/gha-workflows/.github/workflows/build.yml@64e9a92dfd964b97fc7f5af2d8707f1b8ada76a2 # feat/language-workflows (gha-workflows)
+    uses: duynhlab/gha-workflows/.github/workflows/build.yml@d65de359b8ba670b0c726607db9e427d3e7e16fb # main
     with:
       image-name: ${{ github.event.repository.name }}
       push: true
@@ -74,7 +74,7 @@ jobs:
   trivy-report:
     needs: [build]
     if: ${{ !cancelled() && needs.build.result == 'success' && needs.build.outputs.scan-status == 'pass' }}
-    uses: duynhlab/gha-workflows/.github/workflows/trivy-scan.yml@d239e26a809a7bbd985fa8fe5b6965a845c133eb # main, H1-H5' fixed (#167, #168)
+    uses: duynhlab/gha-workflows/.github/workflows/trivy-scan.yml@d65de359b8ba670b0c726607db9e427d3e7e16fb # main
     with:
       image-ref: ghcr.io/${{ github.repository }}/${{ github.event.repository.name }}@${{ needs.build.outputs.digest }}
       severity: 'CRITICAL,HIGH,MEDIUM'
@@ -92,7 +92,7 @@ jobs:
   docker-sign:
     needs: [build]
     if: ${{ !cancelled() && needs.build.result == 'success' }}
-    uses: duynhlab/gha-workflows/.github/workflows/docker-sign.yml@d239e26a809a7bbd985fa8fe5b6965a845c133eb # main, H1-H5' fixed (#167, #168)
+    uses: duynhlab/gha-workflows/.github/workflows/docker-sign.yml@d65de359b8ba670b0c726607db9e427d3e7e16fb # main
     with:
       tags: ${{ needs.build.outputs.tags }}
       digest: ${{ needs.build.outputs.digest }}
@@ -106,7 +106,7 @@ jobs:
   release-binary:
     needs: [check, sonar]
     if: ${{ !cancelled() && needs.check.result == 'success' && startsWith(github.ref, 'refs/tags/v') }}
-    uses: duynhlab/gha-workflows/.github/workflows/goreleaser.yml@d239e26a809a7bbd985fa8fe5b6965a845c133eb # main, H1-H5' fixed (#167, #168)
+    uses: duynhlab/gha-workflows/.github/workflows/goreleaser.yml@d65de359b8ba670b0c726607db9e427d3e7e16fb # main
     permissions:
       contents: write
       id-token: write
@@ -114,7 +114,7 @@ jobs:
   notify:
     if: always()
     needs: [check, security, gitleaks, sonar, build, trivy-report, docker-sign, release-binary]
-    uses: duynhlab/gha-workflows/.github/workflows/status.yml@d239e26a809a7bbd985fa8fe5b6965a845c133eb # main, H1-H5' fixed (#167, #168)
+    uses: duynhlab/gha-workflows/.github/workflows/status.yml@d65de359b8ba670b0c726607db9e427d3e7e16fb # main
     with:
       slack_channel_id: "C0AD82A9A74"
       gsheet_spreadsheet_id: "1F2VUrAOyMGnETApp5yA-ldCW81ConiQXnWYZVxKas_0"
