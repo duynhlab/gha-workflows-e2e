@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   pr-checks:
-    uses: duynhlab/gha-workflows/.github/workflows/pr-checks.yml@bbff8d95f144b5f194c00c65a36a188fe956d4cf # fix/gitleaks-scan-scope (gha-workflows)
+    uses: duynhlab/gha-workflows/.github/workflows/pr-checks.yml@a2ffde239173c8d3cefa8ed038f5392cef42468c # main, gitleaks scope + promotion (#165, #166)
     with:
       slack_channel_id: "C0AD82A9A74"
     secrets:
@@ -32,7 +32,7 @@ jobs:
       integration-command: 'go test -tags=integration -covermode=atomic -coverprofile=coverage-integration.out ./internal/...'
 
   gitleaks:
-    uses: duynhlab/gha-workflows/.github/workflows/gitleaks.yml@bbff8d95f144b5f194c00c65a36a188fe956d4cf # fix/gitleaks-scan-scope (gha-workflows)
+    uses: duynhlab/gha-workflows/.github/workflows/gitleaks.yml@a2ffde239173c8d3cefa8ed038f5392cef42468c # main, gitleaks scope + promotion (#165, #166)
     permissions:
       contents: read
       security-events: write
