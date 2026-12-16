@@ -29,7 +29,7 @@ jobs:
       integration-command: 'go test -tags=integration -covermode=atomic -coverprofile=coverage-integration.out ./internal/...'
 
   gitleaks:
-    uses: duynhlab/gha-workflows/.github/workflows/gitleaks.yml@33b9ec623c4a61dd1e107cd715ccdff1ca28ab78 # main
+    uses: duynhlab/gha-workflows/.github/workflows/gitleaks.yml@bbff8d95f144b5f194c00c65a36a188fe956d4cf # fix/gitleaks-scan-scope (gha-workflows)
     permissions:
       contents: read
       security-events: write
