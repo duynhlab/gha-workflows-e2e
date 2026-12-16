@@ -40,7 +40,7 @@ jobs:
   sonar:
     needs: [go-check, gitleaks]
     # Testing gha-workflows fix/sonar-us-region (region input, SonarQube Cloud US).
-    uses: duynhlab/gha-workflows/.github/workflows/sonarqube.yml@0b4190fd9586181d885d9e41094ac3774e9563fc # fix/sonar-us-region
+    uses: duynhlab/gha-workflows/.github/workflows/sonarqube.yml@9ab34f60308eeeb5c164cfe1fbc39f7c2c211bcf # fix/sonar-us-region
     with:
       project-key: 'duynhlab_${{ github.event.repository.name }}'
       organization: 'duynhlab'
