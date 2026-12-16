@@ -1,6 +1,6 @@
 # Same shape as the fleet services: cross-compile on the build host, run on
 # alpine.
-FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.2-alpine AS builder
+FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.5-alpine AS builder
 ARG TARGETOS TARGETARCH
 WORKDIR /app
 COPY go.mod ./

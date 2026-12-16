@@ -17,9 +17,10 @@ permissions:
   security-events: write
 
 jobs:
-  go-check:
-    uses: duynhlab/gha-workflows/.github/workflows/go-check.yml@d239e26a809a7bbd985fa8fe5b6965a845c133eb # main, H1-H5' fixed (#167, #168)
+  check:
+    uses: duynhlab/gha-workflows/.github/workflows/check.yml@d65de359b8ba670b0c726607db9e427d3e7e16fb # main
     with:
+      language: go
       # -v differs from the fleet: it prints the ciprobe result (H2) to the log.
       command-test: 'go test -race -v -coverprofile=coverage.out ./...'
       lint: true
@@ -28,15 +29,23 @@ jobs:
       integration: true
       integration-command: 'go test -tags=integration -covermode=atomic -coverprofile=coverage-integration.out ./internal/...'
 
+  security:
+    uses: duynhlab/gha-workflows/.github/workflows/security.yml@d65de359b8ba670b0c726607db9e427d3e7e16fb # main
+    with:
+      language: go
+    permissions:
+      contents: read
+      security-events: write
+
   gitleaks:
-    uses: duynhlab/gha-workflows/.github/workflows/gitleaks.yml@d239e26a809a7bbd985fa8fe5b6965a845c133eb # main, H1-H5' fixed (#167, #168)
+    uses: duynhlab/gha-workflows/.github/workflows/gitleaks.yml@d65de359b8ba670b0c726607db9e427d3e7e16fb # main
     permissions:
       contents: read
       security-events: write
 
   sonar:
-    needs: [go-check, gitleaks]
-    uses: duynhlab/gha-workflows/.github/workflows/sonarqube.yml@d239e26a809a7bbd985fa8fe5b6965a845c133eb # main, H1-H5' fixed (#167, #168)
+    needs: [check, gitleaks]
+    uses: duynhlab/gha-workflows/.github/workflows/sonarqube.yml@d65de359b8ba670b0c726607db9e427d3e7e16fb # main
     with:
       project-key: 'duynhlab_${{ github.event.repository.name }}'
       organization: 'duynhlab'
@@ -45,12 +54,12 @@ jobs:
     secrets:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
-  docker-build:
-    needs: [go-check, sonar]
+  build:
+    needs: [check, sonar]
     # Differs from the fleet: build even when sonar failed, so the image
     # findings reproduce before SONAR_TOKEN exists here.
-    if: ${{ !cancelled() && needs.go-check.result == 'success' }}
-    uses: duynhlab/gha-workflows/.github/workflows/docker-build-go.yml@972a61b44bee15269909add488b6639fc1785978 # fix/arm64-scan (gha-workflows)
+    if: ${{ !cancelled() && needs.check.result == 'success' }}
+    uses: duynhlab/gha-workflows/.github/workflows/build.yml@d65de359b8ba670b0c726607db9e427d3e7e16fb # main
     with:
       image-name: ${{ github.event.repository.name }}
       push: true
@@ -63,11 +72,11 @@ jobs:
       actions: read
 
   trivy-report:
-    needs: [docker-build]
-    if: ${{ !cancelled() && needs.docker-build.result == 'success' && needs.docker-build.outputs.scan-status == 'pass' }}
-    uses: duynhlab/gha-workflows/.github/workflows/trivy-scan.yml@d239e26a809a7bbd985fa8fe5b6965a845c133eb # main, H1-H5' fixed (#167, #168)
+    needs: [build]
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.build.outputs.scan-status == 'pass' }}
+    uses: duynhlab/gha-workflows/.github/workflows/trivy-scan.yml@d65de359b8ba670b0c726607db9e427d3e7e16fb # main
     with:
-      image-ref: ghcr.io/${{ github.repository }}/${{ github.event.repository.name }}@${{ needs.docker-build.outputs.digest }}
+      image-ref: ghcr.io/${{ github.repository }}/${{ github.event.repository.name }}@${{ needs.build.outputs.digest }}
       severity: 'CRITICAL,HIGH,MEDIUM'
       exit-code: '0'
       ignore-unfixed: true
@@ -81,12 +90,12 @@ jobs:
       security-events: write
 
   docker-sign:
-    needs: [docker-build]
-    if: ${{ !cancelled() && needs.docker-build.result == 'success' }}
-    uses: duynhlab/gha-workflows/.github/workflows/docker-sign.yml@d239e26a809a7bbd985fa8fe5b6965a845c133eb # main, H1-H5' fixed (#167, #168)
+    needs: [build]
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    uses: duynhlab/gha-workflows/.github/workflows/docker-sign.yml@d65de359b8ba670b0c726607db9e427d3e7e16fb # main
     with:
-      tags: ${{ needs.docker-build.outputs.tags }}
-      digest: ${{ needs.docker-build.outputs.digest }}
+      tags: ${{ needs.build.outputs.tags }}
+      digest: ${{ needs.build.outputs.digest }}
     permissions:
       contents: read
       packages: write
@@ -95,17 +104,17 @@ jobs:
   # Binary release (GoReleaser, keyless-signed) — runs on v* tags.
   # A service that doesn't need a binary release simply omits this job.
   release-binary:
-    needs: [go-check, sonar]
-    if: ${{ !cancelled() && needs.go-check.result == 'success' && startsWith(github.ref, 'refs/tags/v') }}
-    uses: duynhlab/gha-workflows/.github/workflows/goreleaser.yml@d239e26a809a7bbd985fa8fe5b6965a845c133eb # main, H1-H5' fixed (#167, #168)
+    needs: [check, sonar]
+    if: ${{ !cancelled() && needs.check.result == 'success' && startsWith(github.ref, 'refs/tags/v') }}
+    uses: duynhlab/gha-workflows/.github/workflows/goreleaser.yml@d65de359b8ba670b0c726607db9e427d3e7e16fb # main
     permissions:
       contents: write
       id-token: write
 
   notify:
     if: always()
-    needs: [go-check, gitleaks, sonar, docker-build, trivy-report, docker-sign, release-binary]
-    uses: duynhlab/gha-workflows/.github/workflows/status.yml@d239e26a809a7bbd985fa8fe5b6965a845c133eb # main, H1-H5' fixed (#167, #168)
+    needs: [check, security, gitleaks, sonar, build, trivy-report, docker-sign, release-binary]
+    uses: duynhlab/gha-workflows/.github/workflows/status.yml@d65de359b8ba670b0c726607db9e427d3e7e16fb # main
     with:
       slack_channel_id: "C0AD82A9A74"
       gsheet_spreadsheet_id: "1F2VUrAOyMGnETApp5yA-ldCW81ConiQXnWYZVxKas_0"
