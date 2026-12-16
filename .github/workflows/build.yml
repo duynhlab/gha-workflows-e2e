@@ -50,7 +50,7 @@ jobs:
     # Differs from the fleet: build even when sonar failed, so the image
     # findings reproduce before SONAR_TOKEN exists here.
     if: ${{ !cancelled() && needs.go-check.result == 'success' }}
-    uses: duynhlab/gha-workflows/.github/workflows/docker-build-go.yml@d239e26a809a7bbd985fa8fe5b6965a845c133eb # main, H1-H5' fixed (#167, #168)
+    uses: duynhlab/gha-workflows/.github/workflows/docker-build-go.yml@972a61b44bee15269909add488b6639fc1785978 # fix/arm64-scan (gha-workflows)
     with:
       image-name: ${{ github.event.repository.name }}
       push: true
