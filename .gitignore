@@ -1,0 +1,3 @@
+coverage*.out
+/gha-workflows-e2e
+dist/
