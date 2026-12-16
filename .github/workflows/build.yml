@@ -20,7 +20,8 @@ jobs:
   go-check:
     uses: duynhlab/gha-workflows/.github/workflows/go-check.yml@33b9ec623c4a61dd1e107cd715ccdff1ca28ab78 # main
     with:
-      command-test: 'go test -race -coverprofile=coverage.out ./...'
+      # -v differs from the fleet: it prints the ciprobe result (H2) to the log.
+      command-test: 'go test -race -v -coverprofile=coverage.out ./...'
       lint: true
       policy-lint: true
       policy-lint-blocking: true
@@ -63,7 +64,7 @@ jobs:
 
   trivy-report:
     needs: [docker-build]
-    if: needs.docker-build.outputs.scan-status == 'pass'
+    if: ${{ !cancelled() && needs.docker-build.result == 'success' && needs.docker-build.outputs.scan-status == 'pass' }}
     uses: duynhlab/gha-workflows/.github/workflows/trivy-scan.yml@33b9ec623c4a61dd1e107cd715ccdff1ca28ab78 # main
     with:
       image-ref: ghcr.io/${{ github.repository }}/${{ github.event.repository.name }}@${{ needs.docker-build.outputs.digest }}
@@ -81,6 +82,7 @@ jobs:
 
   docker-sign:
     needs: [docker-build]
+    if: ${{ !cancelled() && needs.docker-build.result == 'success' }}
     uses: duynhlab/gha-workflows/.github/workflows/docker-sign.yml@33b9ec623c4a61dd1e107cd715ccdff1ca28ab78 # main
     with:
       tags: ${{ needs.docker-build.outputs.tags }}
