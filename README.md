@@ -73,3 +73,4 @@ Until these exist, `sonar` and `notify` fail; everything else runs.
 | `SONAR_TOKEN` | `sonar` | A SonarQube Cloud token for the **US** region (`sonarqube.us`); the project `duynhlab_gha-workflows-e2e` has Automatic Analysis off |
 | `SLACK_BOT_TOKEN` | `pr-checks`, `notify` | Posts to the same channel as the application repositories |
 | `GSHEET_CLIENT_EMAIL`, `GSHEET_PRIVATE_KEY` | `trivy-report`, `notify` | Writes to the same sheet as the application repositories |
+
