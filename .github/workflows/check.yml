@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   pr-checks:
-    uses: duynhlab/gha-workflows/.github/workflows/pr-checks.yml@d65de359b8ba670b0c726607db9e427d3e7e16fb # main
+    uses: duynhlab/gha-workflows/.github/workflows/pr-checks.yml@38f431522e8b3673428812f5c482614910d701a1 # feat/pr-checks-promotion
     with:
       slack_channel_id: "C0AD82A9A74"
     secrets:
