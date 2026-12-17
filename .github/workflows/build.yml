@@ -59,7 +59,7 @@ jobs:
     # Differs from the fleet: build even when sonar failed, so the image
     # findings reproduce before SONAR_TOKEN exists here.
     if: ${{ !cancelled() && needs.check.result == 'success' }}
-    uses: duynhlab/gha-workflows/.github/workflows/build.yml@db86a42827f83327529e9ae78395a8dae02bb2e9 # feat/build-once-per-tree
+    uses: duynhlab/gha-workflows/.github/workflows/build.yml@8862a21c7de9207ce7a60f38235e018f27c6a421 # main
     with:
       image-name: ${{ github.event.repository.name }}
       push: true
