@@ -10,7 +10,7 @@ as the application repositories do. It has two jobs:
 
 The findings below were reproduced with `gha-workflows` pinned at `33b9ec6`,
 the SHA the 13 application repositories used on 2026-12-16. All of them are
-fixed in `gha-workflows` #165–#168, and the workflows here now pin `d239e26`.
+fixed in `gha-workflows` #165–#168, and the workflows here now pin `b585c49`.
 The **Fixed** column shows the same check after the fix. Bump the pin here
 first for any later library change, and check that no row reproduces again.
 
